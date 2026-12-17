@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Database Inventory</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell">
+      <h1>Database Inventory</h1>
+      <p>Discover databases and their tables across PostgreSQL, Oracle, and SQL Server.</p>
+    </div>
+  </header>
+  <main class="shell layout">
+    <section class="panel" aria-labelledby="connection-heading">
+      <h2 id="connection-heading">Connection</h2>
+      <form id="connection" method="post" action="/api/discover">
+        <label>Database engine
+          <select id="engine" name="engine">
+            <option>PostgreSQL</option><option>Oracle</option><option>SQL Server</option>
+          </select>
+        </label>
+        <div class="address">
+          <label>Host <input name="host" placeholder="db.example.com" maxlength="253" required></label>
+          <label>Port <input id="port" name="port" type="number" min="1" max="65535" required></label>
+        </div>
+        <label><span id="target-label">Initial database</span>
+          <input id="target" name="target" maxlength="512" required aria-describedby="target-hint">
+        </label>
+        <p id="target-hint" class="hint"></p>
+        <label>Username <input name="username" maxlength="512" autocomplete="username" required></label>
+        <label>Password <input name="password" type="password" autocomplete="off" required></label>
+        <label id="postgres-options">TLS mode
+          <select name="postgres_tls">
+            <option value="verify-full">Verify certificate and hostname</option>
+            <option value="require">Require TLS</option>
+            <option value="disable">Disable TLS</option>
+          </select>
+        </label>
+        <label id="oracle-options" hidden>Transport
+          <select name="oracle_protocol">
+            <option value="tcps">TCPS with certificate validation</option><option value="tcp">TCP</option>
+          </select>
+        </label>
+        <label id="sql-options" class="check" hidden>
+          <input name="sql_trust_certificate" type="checkbox"> Trust server certificate
+        </label>
+        <label class="check"><input name="include_system" type="checkbox"> Include system tables</label>
+        <button id="submit" class="primary" type="submit">Discover databases</button>
+      </form>
+    </section>
+    <section class="panel results" aria-labelledby="results-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="results-heading">Inventory</h2>
+          <p id="scope" class="hint" hidden></p>
+        </div>
+        <div class="actions" id="exports" hidden>
+          <button type="button" data-export="xlsx">Export Excel</button>
+          <button type="button" data-export="pdf">Export PDF</button>
+        </div>
+      </div>
+      <p id="status" role="status" aria-live="polite">Enter connection details to load your inventory.</p>
+      <div id="results" hidden>
+        <dl class="metrics">
+          <div><dt>Discovered</dt><dd id="database-count"></dd></div>
+          <div><dt>Scanned</dt><dd id="scanned-count"></dd></div>
+          <div><dt>Tables listed</dt><dd id="table-count"></dd></div>
+        </dl>
+        <ul id="notes" class="hint"></ul>
+        <h3>Databases and containers</h3>
+        <div class="scroll"><table aria-label="Databases and containers">
+          <thead><tr><th>Name</th><th>Type</th><th>Availability</th><th>Scan status</th><th>Tables</th><th>Details</th></tr></thead>
+          <tbody id="databases"></tbody>
+        </table></div>
+        <div class="section-head tables-heading">
+          <h3>Tables</h3>
+          <label class="filter">Database <select id="database-filter"></select></label>
+        </div>
+        <p id="empty-tables" class="hint" hidden></p>
+        <div class="scroll" id="table-scroll"><table aria-label="Tables">
+          <thead><tr><th>Database / container</th><th>Schema / owner</th><th>Table</th><th>Type</th></tr></thead>
+          <tbody id="tables"></tbody>
+        </table></div>
+        <nav id="pagination" class="pagination" aria-label="Table pages">
+          <button id="previous" type="button">Previous</button>
+          <span id="page-label" aria-live="polite"></span>
+          <button id="next" type="button">Next</button>
+        </nav>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
